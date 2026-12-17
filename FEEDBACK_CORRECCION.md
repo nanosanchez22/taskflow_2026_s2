@@ -56,3 +56,47 @@ Notas en escala 0-100. Los "GitHub issues" son los tickets de la pestaña Issues
 ### Pendientes de entrega
 - Taller de refinamiento: hecho a mano, pendiente de calificar fuera del repo.
 - Presentación: pendiente de entrega.
+
+## Segunda ronda de corrección: proyecto corregido (2026-12-16)
+
+### Nota: 94,2 / 100, que aporta 47,1 de los 50 puntos del proyecto
+
+Aplicaron todo el feedback de la primera ronda salvo el de Seguridad (siguen sin ZAP ni CVSS), pero las correcciones están en `feat/arreglos-pre-entrega-final` (PR #14), que no está mergeada a `main`.
+
+Verificado sobre `feat/arreglos-pre-entrega-final` (`a84437d`):
+
+- Lint (ESLint 9) y `tsc` de server, client y e2e: pasan.
+- `npm test`: 89/96 con `TZ=UTC` y 86/96 con `TZ=America/Montevideo`; los 3 de diferencia son de US-16 (#7) y los demás rojos son bugs de la spec.
+- `npm run test:coverage`: 86,75 % líneas y 59,41 % ramas, con `coverageThreshold` 70/40.
+- Caracterización de `updateTask`: 28/28; al quitar el rol ADMIN de `assertCanChangeStatus` fallan 6, como documentan.
+- E2E Playwright: 24/30 con UTC y con UTC-3; los 6 rojos son #4 a #7 y los 6 de axe-core pasan. Specs con `TaskDetailPage`, `BoardPage` y `TaskCard`.
+- Pact: consumer 2/2 (con el cliente real `api()`) y provider 1/1 con 2 interacciones; los stateHandlers crean sus datos.
+- `REPORTE-hallazgos.md`: los 4 hallazgos tienen severidad y reproducibilidad.
+- k6: los números del README coinciden con `performance/results/*.txt`.
+- Matriz de trazabilidad: se regenera idéntica; 113 criterios y 37 sin test, como dice el informe.
+- Informe: las cifras coinciden con lo corrido (89/96, 24/30, 86,75 %, 3 de 6 etapas, 4 / 7 / 3 defectos por severidad).
+- GitHub Actions: en el último run (`a84437d`) pasan los builds y el lint, y fallan Tests, Cobertura y E2E por bugs de la spec.
+
+| Componente | Ronda 1 | Ahora |
+|---|---|---|
+| Integration + cobertura + refactor | 90 | 100 |
+| Postman + Supertest | 90 | 100 |
+| ADR | 57 | 95 |
+| E2E + bugs | 100 | 100 |
+| Performance | 100 | 100 |
+| Seguridad + accesibilidad | 70 | 70 |
+| Pipeline | 97 | 97 |
+| Informe de una página | 80 | 95 |
+| Pact (Rúbrica C) | — | 85 |
+
+### Por qué no llega a 100
+
+- **ADR:** `open()` y `changeStatus()` de `TaskCard` no los usa ningún test, y `a11y.spec.ts` sigue con 7 `getByTestId` sueltos.
+- **Seguridad:** siguen sin el escaneo de OWASP ZAP y sin vector ni puntaje CVSS para SEC-01 y SEC-02.
+- **Pipeline:** el PR #14, con el job de E2E y el lint en verde, no está mergeado a `main`.
+- **Informe:** el issue #10 sigue sin etiqueta de severidad en GitHub, y el informe cita el run 44311449800 en lugar del último.
+- **Pact:** falta un caso de error (por ejemplo 401 sin token) y los contratos no corren en CI.
+
+### Cómo se calcula la nota
+
+(100 × 10,6 + 100 × 5,3 + 95 × 5,3 + 100 × 10,6 + 100 × 5,3 + 70 × 5,3 + 97 × 10,6 + 95 × 12,8 + 85 × 10,6) ÷ 76,4 = **94,2**, sin extra; aporte: 94,2 × 50 ÷ 100 = **47,1**.
